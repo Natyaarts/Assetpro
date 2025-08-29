@@ -1,0 +1,188 @@
+{% extends 'management/base.html' %}
+
+{% block title %}View Assets{% endblock %}
+
+{% block content %}
+<!-- Google Fonts & FontAwesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+<style>
+    /* Global Styles */
+    body {
+        font-family: 'Poppins', sans-serif;
+        background-color: #f9fafc;
+        margin: 0;
+        padding: 0;
+    }
+
+    .container {
+        max-width: 1200px;
+        margin: 40px auto;
+        padding: 20px;
+    }
+
+    /* Header Section */
+    .header-section {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .header-section h2 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #2c3e50;
+    }
+
+    .header-section .heading-line {
+        width: 100px;
+        height: 4px;
+        background-color: #20065f;
+        margin: 10px auto 20px;
+        border-radius: 2px;
+    }
+
+    .header-section p {
+        font-size: 1rem;
+        color: #6c757d;
+    }
+
+    /* Search Bar */
+    .search-bar {
+        margin: 20px auto;
+        text-align: center;
+        max-width: 500px;
+        position: relative;
+    }
+
+    .search-bar input {
+        width: 100%;
+        padding: 12px 40px;
+        border: 2px solid #ddd;
+        border-radius: 25px;
+        font-size: 1rem;
+        transition: border 0.3s;
+    }
+
+    .search-bar input:focus {
+        outline: none;
+        border-color: #240050;
+    }
+
+    .search-bar i {
+        position: absolute;
+        left: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #888;
+    }
+
+    /* Asset Grid */
+    .asset-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-top: 30px;
+    }
+
+    .card {
+        background: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        text-align: center;
+        padding: 20px;
+        transition: transform 0.3s, box-shadow 0.3s;
+        cursor: pointer;
+    }
+
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .card i {
+        font-size: 2.5rem;
+        margin-bottom: 10px;
+        color: #20065f;
+    }
+
+    .card a {
+        text-decoration: none;
+        font-size: 1rem;
+        font-weight: 600;
+        color: #2c3e50;
+        display: block;
+        margin-top: 10px;
+    }
+
+    .card a:hover {
+        color: #ff0202;
+    }
+
+    /* Footer */
+    .footer {
+        text-align: center;
+        margin-top: 30px;
+        font-size: 0.9rem;
+        color: #777;
+    }
+
+    @media (max-width: 768px) {
+        .header-section h2 {
+            font-size: 2rem;
+        }
+
+        .search-bar input {
+            width: 90%;
+        }
+    }
+</style>
+
+<div class="container">
+    <!-- Header Section -->
+    <div class="header-section">
+        <h2>Explore Asset Categories</h2>
+        <div class="heading-line"></div>
+        <p>Effortlessly manage and browse your organization's assets.</p>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="search-bar">
+        <i class="fas fa-search"></i>
+        <input type="text" id="searchInput" placeholder="Search for assets..." onkeyup="searchAssets()" />
+    </div>
+
+    <!-- Asset Grid -->
+    <div class="asset-grid" id="assetGrid">
+        <div class="card"><i class="fas fa-laptop"></i><a href="{% url 'view_laptops' %}">Laptops</a></div>
+	<div class="card"><i class="fas fa-macbook"></i><a href="{% url 'view_macbooks' %}">Macbook</a></div>
+        <div class="card"><i class="fas fa-desktop"></i><a href="{% url 'view_desktops' %}">Desktops</a></div>
+        <div class="card"><i class="fas fa-print"></i><a href="{% url 'view_printers' %}">Printers</a></div>
+        <div class="card"><i class="fas fa-tablet"></i><a href="{% url 'view_ipads' %}">iPads</a></div>
+        <div class="card"><i class="fas fa-mobile-alt"></i><a href="{% url 'view_iphones' %}">iPhones</a></div>
+        <div class="card"><i class="fas fa-mobile"></i><a href="{% url 'view_smartphones' %}">Smartphones</a></div>
+        <div class="card"><i class="fas fa-phone"></i><a href="{% url 'view_keypadphones' %}">Keypad Phones</a></div>
+        <div class="card"><i class="fas fa-headphones"></i><a href="{% url 'view_headsets' %}">Headsets</a></div>
+        <div class="card"><i class="fas fa-keyboard"></i><a href="{% url 'view_keyboards' %}">Keyboards</a></div>
+        <div class="card"><i class="fas fa-mouse"></i><a href="{% url 'view_mice' %}">Mice</a></div>
+        <div class="card"><i class="fas fa-usb"></i><a href="{% url 'view_pendrives' %}">Pendrives</a></div>
+        <div class="card"><i class="fas fa-hdd"></i><a href="{% url 'view_harddisks' %}">Hard Disks</a></div>
+        <div class="card"><i class="fas fa-network-wired"></i><a href="{% url 'view_lanadapters' %}">LAN Adapters</a></div>
+        <div class="card"><i class="fas fa-sim-card"></i><a href="{% url 'view_sims' %}">SIMs</a></div>
+        <div class="card"><i class="fas fa-box"></i><a href="{% url 'view_rental_assets' %}">Rental Assets</a></div>
+    </div>
+</div>
+
+<!-- JavaScript for Search -->
+<script>
+    function searchAssets() {
+        let input = document.getElementById('searchInput').value.toLowerCase();
+        let cards = document.querySelectorAll('.card');
+
+        cards.forEach(card => {
+            let text = card.innerText.toLowerCase();
+            card.style.display = text.includes(input) ? 'block' : 'none';
+        });
+    }
+</script>
+{% endblock %}
+

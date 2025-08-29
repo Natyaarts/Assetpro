@@ -1,0 +1,168 @@
+{% extends 'management/base.html' %}
+
+{% block title %}Assigned Assets for {{ employee.name }}{% endblock %}
+
+{% block content %}
+<style>
+    .container {
+        display: flex;
+        gap: 20px;
+    }
+
+    .sidebar {
+        width: 250px;
+        background: #f4f9fd;
+        border: 1px solid #e2e5e8;
+        border-radius: 8px;
+        padding: 15px;
+        height: fit-content;
+    }
+
+    .sidebar h3 {
+        font-size: 18px;
+        color: #01508c;
+        margin-bottom: 10px;
+    }
+
+    .sidebar ul {
+        list-style: none;
+        padding: 0;
+    }
+
+    .sidebar li {
+        margin-bottom: 8px;
+    }
+
+    .sidebar a {
+        text-decoration: none;
+        color: #333;
+        display: block;
+        padding: 8px 10px;
+        border-radius: 4px;
+    }
+
+    .sidebar a:hover,
+    .sidebar a.active {
+        background: #01508c;
+        color: white;
+    }
+
+    .employee-details {
+        background-color: #f4f9fd;
+        border: 1px solid #e2e5e8;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+
+    .employee-details h2 {
+        font-size: 22px;
+        color: #01508c;
+        margin-bottom: 10px;
+    }
+
+    .employee-details p {
+        margin: 5px 0;
+        font-size: 14px;
+    }
+
+    .content {
+        flex-grow: 1;
+    }
+
+    .asset-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 20px;
+    }
+
+    .asset-card {
+        background: white;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 15px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+
+    .asset-card h4 {
+        font-size: 18px;
+        color: #01508c;
+        margin-bottom: 10px;
+    }
+
+    .asset-card ul {
+        list-style: none;
+        padding: 0;
+    }
+
+    .asset-card li {
+        margin: 5px 0;
+        font-size: 14px;
+    }
+
+    .pagination {
+        display: flex;
+        justify-content: center;
+        list-style: none;
+        padding: 0;
+    }
+
+    .pagination li {
+        margin: 0 5px;
+    }
+
+    .pagination a, .pagination .current {
+        color: #01508c;
+        padding: 8px 12px;
+        text-decoration: none;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+    }
+
+    .pagination .current {
+        background-color: #01508c;
+        color: white;
+    }
+</style>
+
+<div class="employee-details">
+    <h2>Assigned Assets for {{ employee.name }}</h2>
+    <p><strong>ID:</strong> {{ employee.employee_id }}</p>
+    <p><strong>Department:</strong> {{ employee.department }}</p>
+    <p><strong>Designation:</strong> {{ employee.designation }}</p>
+    <p><strong>Branch:</strong> {{ employee.branch }}</p>
+</div>
+
+<div class="container">
+    <div class="sidebar">
+        <h3>Asset Types</h3>
+        <ul>
+             <li><a href="?asset_type=All" class="{% if not selected_type or selected_type == 'All' %}active{% endif %}">All</a></li>
+            {% for asset_type in asset_types %}
+            <li>
+                <a href="?asset_type={{ asset_type }}" class="{% if selected_type == asset_type %}active{% endif %}">
+                    {{ asset_type }}
+                </a>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <div class="content">
+        <div class="asset-cards">
+            {% for asset in page_obj %}
+            <div class="asset-card">
+                <h4>{{ asset.asset_type }}</h4>
+                <ul>
+                    {% for key, value in asset.items %}
+                    <li><strong>{{ key|capfirst }}:</strong> {{ value }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% empty %}
+            <p>No assets found.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

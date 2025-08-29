@@ -1,0 +1,253 @@
+{% extends 'management/base.html' %}
+
+{% block title %}Free Assets{% endblock %}
+
+{% block content %}
+<style>
+    body {
+        font-family: 'Poppins', sans-serif;
+        margin: 0;
+        padding: 0;
+        background-color: #f4f6f9;
+    }
+
+    .main-container {
+        display: flex;
+        margin-top: 20px;
+    }
+
+    /* Sidebar Styling */
+    .second-sidebar {
+        width: 200px;
+        background-color: #1e3a56;
+        padding: 20px;
+        color: white;
+        border-radius: 10px;
+        margin-right: 20px;
+        height: auto;
+    }
+
+    .second-sidebar h2 {
+        font-size: 1.4rem;
+        margin-bottom: 15px;
+        color: #ffffff;
+        border-bottom: 2px solid #4caf50;
+        padding-bottom: 5px;
+    }
+
+    .second-sidebar ul {
+        list-style: none;
+        padding: 0;
+    }
+
+    .second-sidebar ul li {
+        margin-bottom: 12px;
+    }
+
+    .second-sidebar ul li a {
+        text-decoration: none;
+        font-size: 1rem;
+        color: #cfd8dc;
+        padding: 8px 10px;
+        display: block;
+        border-radius: 5px;
+        transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .second-sidebar ul li a:hover {
+        background-color: #4caf50;
+        color: #ffffff;
+    }
+
+    /* Main Content Area */
+    .content-area {
+        flex: 1;
+        background: #ffffff;
+        border-radius: 10px;
+        padding: 20px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .content-area h2 {
+        font-size: 2rem;
+        margin-bottom: 25px;
+        color: #2c3e50;
+        text-align: center;
+        border-bottom: 2px solid #4caf50;
+        padding-bottom: 10px;
+    }
+
+    /* Search Bar */
+    .search-container {
+        margin-bottom: 20px;
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .search-container input[type="text"],
+    .search-container input[type="date"] {
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        width: 200px;
+        font-size: 0.9rem;
+    }
+
+    .search-container button {
+        background-color: #4caf50;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        padding: 10px 20px;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+    }
+
+    .search-container button:hover {
+        background-color: #388e3c;
+    }
+
+    /* Table Styling */
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+        font-size: 0.95rem;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    table th {
+        background-color: #1e3a56;
+        color: white;
+        padding: 12px;
+        text-align: left;
+    }
+
+    table td {
+        padding: 12px;
+        border-bottom: 1px solid #e0e0e0;
+    }
+
+    table tr:nth-child(even) {
+        background-color: #f9fafc;
+    }
+
+    table tr:hover {
+        background-color: #f1f1f1;
+    }
+
+    a.assign-btn {
+        background-color: #4caf50;
+        color: white;
+        padding: 8px 15px;
+        border-radius: 5px;
+        text-decoration: none;
+        font-size: 0.9rem;
+    }
+
+    a.assign-btn:hover {
+        background-color: #388e3c;
+    }
+
+    /* Pagination */
+    .pagination {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-top: 30px;
+        gap: 5px;
+    }
+
+    .pagination a {
+        display: inline-block;
+        padding: 8px 12px;
+        background-color: #f4f6f9;
+        border: 1px solid #ccc;
+        color: #333;
+        text-decoration: none;
+        border-radius: 5px;
+        transition: all 0.3s ease;
+    }
+
+    .pagination a:hover {
+        background-color: #4caf50;
+        color: white;
+    }
+
+    .pagination .current {
+        background-color: #4caf50;
+        color: white;
+        font-weight: bold;
+    }
+</style>
+
+<div class="main-container">
+    <!-- Sidebar -->
+    <div class="second-sidebar">
+        <h2>Asset Types</h2>
+        <ul>
+            {% for asset in asset_types %}
+                <li><a href="?asset_type={{ asset }}">{{ asset }}</a></li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <!-- Content Area -->
+    <div class="content-area">
+        <h2>{{ asset_type }} Free Assets</h2>
+
+        <!-- Search Form -->
+        <form method="get" class="search-container">
+            <input type="hidden" name="asset_type" value="{{ asset_type }}">
+            <input type="text" name="search" placeholder="Search assets" value="{{ search_query }}">
+            <input type="text" name="building_name" placeholder="Building Name" value="{{ building_filter }}">
+            <input type="date" name="date_of_purchase" value="{{ date_of_purchase }}">
+            <button type="submit">Search</button>
+        </form>
+
+        <!-- Table -->
+        <table>
+            <thead>
+                <tr>
+                    {% for header in field_headers %}
+                        <th>{{ header }}</th>
+                    {% endfor %}
+                    <th>Assign</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for asset in asset_rows %}
+                <tr>
+                    {% for value in asset.data %}
+                        <td>{{ value }}</td>
+                    {% endfor %}
+                    <td>
+                        <a href="{% url 'assign_asset_to_employee' asset.id %}?asset_type={{ asset_type }}" class="assign-btn">Assign</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Pagination -->
+        <div class="pagination">
+            {% if page_obj.has_previous %}
+                <a href="?page=1&asset_type={{ asset_type }}">First</a>
+                <a href="?page={{ page_obj.previous_page_number }}&asset_type={{ asset_type }}">Previous</a>
+            {% endif %}
+            <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}&asset_type={{ asset_type }}">Next</a>
+                <a href="?page={{ page_obj.paginator.num_pages }}&asset_type={{ asset_type }}">Last</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+

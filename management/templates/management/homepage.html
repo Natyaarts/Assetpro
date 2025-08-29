@@ -1,0 +1,146 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AssetPro — Welcome</title>
+
+  <style>
+    :root{
+      --bg:#f6f7f9;
+      --surface:#ffffff;
+      --ink:#0f172a;          /* slate-900 */
+      --muted:#64748b;        /* slate-500 */
+      --line:#e5e7eb;         /* gray-200 */
+      --brand:#0f4a73;        /* primary blue */
+      --brand-700:#0c3b5b;
+      --accent:#ffc814;       /* yellow accent */
+      --accent-700:#d5ad00;
+      --radius:12px;
+      --shadow:0 8px 28px rgba(15, 23, 42, .06);
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background:
+        radial-gradient(1200px 600px at 75% 10%, #e9f2fb 0%, transparent 60%),
+        var(--bg);
+      color:var(--ink);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial;
+      -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+    }
+    .container{max-width:1140px;margin:0 auto;padding:0 24px}
+
+    /* Top bar */
+    .topbar{background:var(--surface);border-bottom:1px solid var(--line)}
+    .topbar .inner{height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand{display:flex;align-items:center;gap:10px}
+    .logo{width:26px;height:26px;object-fit:contain}
+    .wordmark{font-weight:800;letter-spacing:.2px;color:var(--brand)}
+    .launch-top{
+      padding:8px 14px;border-radius:10px;font-weight:700;text-decoration:none;
+      background:var(--accent);color:#111;border:1px solid var(--accent-700);
+      transition:filter .15s ease, transform .15s ease;
+    }
+    .launch-top:hover{filter:brightness(.98);transform:translateY(-1px)}
+
+    /* Hero */
+    .hero{padding:56px 0}
+    .grid{display:grid;grid-template-columns:1.2fr .8fr;gap:56px;align-items:center}
+    @media (max-width: 960px){.grid{grid-template-columns:1fr;gap:28px}}
+
+    h1{
+      margin:0 0 12px;
+      font-size:clamp(30px,4.3vw,44px);
+      line-height:1.15;letter-spacing:-.02em;
+      color:var(--brand);font-weight:900;position:relative;
+    }
+    h1::after{
+      content:"";display:block;width:68px;height:4px;border-radius:3px;
+      background:var(--accent);margin-top:14px;
+    }
+    .lead{
+      margin:16px 0 26px;color:var(--muted);
+      font-size:clamp(15.5px,1.7vw,18px);line-height:1.65;max-width:62ch;
+    }
+    .cta{
+      display:inline-flex;align-items:center;gap:10px;
+      padding:12px 18px;border-radius:12px;font-weight:800;text-decoration:none;
+      background:var(--accent);color:#111;border:1px solid var(--accent-700);
+      transition:filter .15s ease, transform .15s ease, box-shadow .15s ease;
+      box-shadow:0 1px 0 rgba(0,0,0,.05);
+    }
+    .cta:hover{filter:brightness(.98);transform:translateY(-1px)}
+
+    /* Highlight card */
+    .card{
+      background:var(--surface);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:24px;
+      position:relative;
+    }
+    .card::before{
+      content:"";position:absolute;inset:0;border-radius:inherit;
+      background:linear-gradient(180deg, rgba(255,200,20,.22), transparent 40%);
+      pointer-events:none;
+    }
+    .card h2{margin:0 0 8px;font-size:18px;font-weight:800;color:#1f2937}
+    .list{margin:8px 0 0;padding:0;list-style:none}
+    .list li{
+      display:flex;gap:12px;align-items:flex-start;
+      padding:12px 0;border-top:1px solid var(--line);
+      color:#334155;font-size:15px;
+    }
+    .list li:first-child{border-top:none}
+    .dot{width:8px;height:8px;border-radius:999px;background:var(--brand);margin-top:7px;flex:0 0 auto}
+    .list li:nth-child(2) .dot, .list li:nth-child(4) .dot{background:var(--accent)}
+
+    /* Footer */
+    .foot{padding:28px 0 40px;text-align:center;color:#9aa5b6;font-size:12.5px}
+  </style>
+</head>
+<body>
+
+  <!-- Top bar -->
+  <header class="topbar">
+    <div class="container inner">
+      <div class="brand">
+        <img src="{% static 'management/LOGO1_v2.png' %}" alt="Logo" class="logo" />
+        <span class="wordmark">AssetPro</span>
+      </div>
+      <a href="{% url 'dashboard' %}" class="launch-top">Launch</a>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <main class="container hero">
+    <div class="grid">
+      <section>
+        <h1>Welcome to AssetPro</h1>
+        <p class="lead">
+          Manage assets, onboarding, and exit clearance with confidence.
+          Streamlined workflows, clean reports, and role-based access — built with Django.
+        </p>
+        <a href="{% url 'dashboard' %}" class="cta">Launch dashboard</a>
+      </section>
+
+      <aside class="card" aria-label="Highlights">
+        <h2>Highlights</h2>
+        <ul class="list">
+          <li><span class="dot"></span><span>Role-based permissions with full audit history.</span></li>
+          <li><span class="dot"></span><span>Fast CSV imports for employees and assets.</span></li>
+          <li><span class="dot"></span><span>Clean, exportable reports.</span></li>
+          <li><span class="dot"></span><span>Accessible, keyboard-friendly UI.</span></li>
+        </ul>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="container foot">© 2025 AssetPro. All rights reserved.</footer>
+</body>
+</html>

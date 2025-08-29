@@ -1,0 +1,210 @@
+{% extends 'management/base.html' %}
+
+{% block title %}Assign Asset to Employee{% endblock %}
+
+{% block content %}
+<style>
+    /* General Styles */
+    body {
+        font-family: 'Roboto', sans-serif;
+        background-color: #f9f9f9;
+        margin: 0;
+        padding: 0;
+        color: #333;
+    }
+
+    .container {
+        background-color: #ffffff;
+        border-radius: 10px;
+        padding: 20px;
+        max-width: 1200px;
+        margin: 40px auto;
+
+    }
+
+    h2 {
+        text-align: center;
+        color: #032850;
+        font-size: 2.2rem;
+        margin-bottom: 10px;
+    }
+
+    h2::after {
+        content: '';
+        width: 100px;
+        height: 3px;
+        background-color: #032850;
+        display: block;
+        margin: 5px auto 20px;
+        border-radius: 5px;
+    }
+
+    p {
+        text-align: center;
+        font-size: 1.1rem;
+        margin-bottom: 30px;
+    }
+
+    /* Search and Filter Section */
+    .filter-section {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: center;
+        margin-bottom: 20px;
+    }
+
+    .filter-section input,
+    .filter-section select {
+        padding: 10px;
+        font-size: 1rem;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        max-width: 250px;
+        width: 100%;
+        text-align: center;
+    }
+
+    .filter-section button {
+        padding: 10px 20px;
+        font-size: 1rem;
+        border-radius: 5px;
+        border: none;
+        color: #fff;
+        background-color: #ff4d4d;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+    }
+
+    .filter-section button:hover {
+        background-color: #e03b3b;
+    }
+
+    /* Table Styles */
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+    }
+
+    table th {
+        background-color: #032850;
+        color: white;
+        font-size: 1rem;
+        text-align: center;
+        padding: 12px;
+    }
+
+    table td {
+        text-align: center;
+        padding: 10px;
+        font-size: 1rem;
+        border: 1px solid #ddd;
+    }
+
+    table tr:nth-child(even) {
+        background-color: #f9f9f9;
+    }
+
+    table tr:hover {
+        background-color: #f1f1f1;
+    }
+
+    /* Radio Button Alignment */
+    table td input[type="radio"] {
+        cursor: pointer;
+    }
+
+    /* Pagination */
+    .pagination {
+        display: flex;
+        justify-content: center;
+        margin-top: 20px;
+    }
+
+    .pagination a {
+        margin: 0 5px;
+        text-decoration: none;
+        color: #032850;
+        border: 1px solid #ccc;
+        padding: 5px 10px;
+        border-radius: 5px;
+    }
+
+    .pagination a.active {
+        background-color: #032850;
+        color: white;
+    }
+</style>
+
+<div class="container">
+    <h2>Assign Asset to Employee</h2>
+    <p>Assigning: <strong>{{ asset.serial_number }} - {{ asset.brand }}</strong></p>
+
+    <!-- Filter Section -->
+    <form method="GET">
+        <input type="hidden" name="asset_type" value="{{ asset_type }}">
+        <div class="filter-section">
+            <input type="text" name="search_name" placeholder="Search by Employee Name" value="{{ search_name }}">
+            <select name="department_filter">
+                <option value="">Filter by Department</option>
+                {% for dept in unique_departments %}
+                    <option value="{{ dept }}" {% if dept == department_filter %}selected{% endif %}>{{ dept }}</option>
+                {% endfor %}
+            </select>
+            <select name="location_filter">
+                <option value="">Filter by Work Location</option>
+                {% for loc in unique_locations %}
+                    <option value="{{ loc }}" {% if loc == location_filter %}selected{% endif %}>{{ loc }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit">Reset Filters</button>
+        </div>
+    </form>
+
+    <!-- Employee Table -->
+    <form method="POST">
+        {% csrf_token %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Select</th>
+                    <th>Employee ID</th>
+                    <th>Name</th>
+                    <th>Department</th>
+                    <th>Work Location</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for employee in employees %}
+                <tr>
+                    <td><input type="radio" name="employee_id" value="{{ employee.id }}"></td>
+                    <td>{{ employee.employee_id }}</td>
+                    <td>{{ employee.name }}</td>
+                    <td>{{ employee.department }}</td>
+                    <td>{{ employee.work_location }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5">No employees found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Assign Button -->
+        <div style="text-align: center; margin-top: 20px;">
+            <button type="submit" style="background-color: #032850; color: white; padding: 10px 20px; border-radius: 5px; border: none;">Assign</button>
+        </div>
+    </form>
+
+    <!-- Pagination -->
+    <div class="pagination">
+        {% for page in employees.paginator.page_range %}
+            <a href="?asset_type={{ asset_type }}&search_name={{ search_name }}&department_filter={{ department_filter }}&location_filter={{ location_filter }}&page={{ page }}" 
+               class="{% if employees.number == page %}active{% endif %}">{{ page }}</a>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+

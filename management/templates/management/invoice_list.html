@@ -1,0 +1,388 @@
+{% extends 'management/base.html' %}
+
+{% block title %}Invoice List{% endblock %}
+
+{% block content %}
+
+<style>
+    /* General Styles */
+    body {
+        background-color: #f0f4f7;
+        font-family: 'Roboto', sans-serif;
+        color: #34495e;
+        line-height: 1.6;
+    }
+
+    h1 {
+        color: #2c3e50;
+        font-size: 2.4rem;
+        font-weight: bold;
+        margin-bottom: 1rem;
+    }
+
+    /* Header Styles */
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding: 15px 30px;
+       
+        color: white;
+        border-radius: 10px;
+       
+        flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+        margin-right: 10px;
+        padding: 10px 20px;
+        font-size: 0.9rem;
+        border-radius: 8px;
+        font-weight: 500;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-primary {
+        background-color: #01508c;
+        color: #ffffff;
+    }
+
+    .btn-secondary {
+        background-color: #7f8c8d;
+        color: #ffffff;
+    }
+
+    .btn-danger {
+        background-color: #e74c3c;
+        color: #ffffff;
+    }
+
+    .btn-info {
+        background-color: #01508c;
+        color: #ffffff;
+    }
+
+    /* Table Styles */
+    .table-container {
+        margin-top: 20px;
+        background-color: #ffffff;
+        border-radius: 15px;
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+        overflow-x: auto;
+    }
+
+    .table {
+        font-size: 0.95rem;
+        border-collapse: separate;
+        border-spacing: 0;
+        width: 100%;
+        border-radius: 15px;
+    }
+
+    .table th,
+    .table td {
+        padding: 1rem;
+        vertical-align: middle;
+        border: 1px solid #e0e0e0;
+        text-align: center;
+    }
+
+    .table thead th {
+        position: sticky;
+        top: 0;
+        background-color: #01508c;
+        color: white;
+        text-transform: uppercase;
+        font-weight: bold;
+    }
+
+    .table tbody tr:nth-child(even) {
+        background-color: #f9f9f9;
+    }
+
+    .table tbody tr:hover {
+        background-color: #ecf3f7;
+        transition: background-color 0.3s ease;
+    }
+
+    /* Filters and Forms */
+    .filter-section {
+        background-color: #ffffff;
+        border-radius: 15px;
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+
+    .filter-section form {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .filter-section .form-group {
+        flex: 1 1 calc(33.333% - 20px);
+        min-width: 200px;
+    }
+
+    .filter-section .form-group label {
+        font-weight: bold;
+        color: #2c3e50;
+        margin-bottom: 5px;
+        display: block;
+    }
+
+    .filter-section .form-group input,
+    .filter-section .form-group select {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #dcdcdc;
+        border-radius: 8px;
+        font-size: 1rem;
+        color: #34495e;
+    }
+
+    .filter-section .filter-actions {
+        flex: 1 1 100%;
+        text-align: center;
+        margin-top: 10px;
+    }
+
+    .filter-section .btn {
+        margin: 0 10px;
+        padding: 10px 20px;
+        font-size: 1rem;
+        border-radius: 8px;
+        font-weight: bold;
+        transition: all 0.3s ease;
+    }
+
+    .filter-section .btn-primary {
+        background-color: #3498db;
+        color: white;
+        border: none;
+    }
+
+    .filter-section .btn-secondary {
+        background-color: #7f8c8d;
+        color: white;
+        border: none;
+    }
+
+    .filter-section .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Pagination */
+    .pagination .page-link {
+        color: #3498db;
+        border-radius: 5px;
+        transition: background-color 0.3s ease, color 0.3s ease;
+        padding: 8px 15px;
+    }
+
+    .pagination .page-link:hover {
+        background-color: #3498db;
+        color: #ffffff;
+    }
+
+    .pagination .page-item.active .page-link {
+        background-color: #3498db;
+        border-color: #3498db;
+        color: white;
+    }
+</style>
+
+<div class="container-fluid my-5">
+    <!-- Header Section -->
+    <div class="header">
+        <h1>Invoice List</h1>
+        <div class="filter-btns">
+            <button class="btn btn-info" type="button" data-toggle="collapse" data-target="#filterSection" aria-expanded="false" aria-controls="filterSection">
+                <i class="fas fa-filter"></i> Filters
+            </button>
+            <button id="exportSelectedBtn" class="btn btn-secondary">
+                <i class="fas fa-file-export"></i> Export
+            </button>
+            <button id="deleteSelectedBtn" class="btn btn-danger">
+                <i class="fas fa-trash"></i> Delete
+            </button>
+            <a href="{% url 'add_invoice' %}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Add Invoice
+            </a>
+        </div>
+    </div>
+
+    <!-- Filter Section -->
+    <div class="collapse" id="filterSection">
+        <div class="filter-section">
+            <form method="get" action="">
+                <div class="form-group">
+                    <label for="purchase_date_from">Purchase Date From:</label>
+                    <input type="date" id="purchase_date_from" name="purchase_date_from" value="{{ purchase_date_from }}">
+                </div>
+                <div class="form-group">
+                    <label for="purchase_date_to">Purchase Date To:</label>
+                    <input type="date" id="purchase_date_to" name="purchase_date_to" value="{{ purchase_date_to }}">
+                </div>
+                <div class="form-group">
+                    <label for="invoice_number">Invoice Number:</label>
+                    <input type="text" id="invoice_number" name="invoice_number" value="{{ invoice_number }}">
+                </div>
+                <div class="form-group">
+                    <label for="vendor">Vendor:</label>
+                    <input type="text" id="vendor" name="vendor" value="{{ vendor }}">
+                </div>
+                <div class="form-group">
+                    <label for="department">Requested Department:</label>
+                    <input type="text" id="department" name="department" value="{{ department }}">
+                </div>
+                <div class="form-group">
+                    <label for="status">Status:</label>
+                    <select id="status" name="status">
+                        <option value="">Select Status</option>
+                        <option value="Paid" {% if status == 'Paid' %}selected{% endif %}>Paid</option>
+                        <option value="Pending" {% if status == 'Pending' %}selected{% endif %}>Pending</option>
+                        <option value="Overdue" {% if status == 'Overdue' %}selected{% endif %}>Overdue</option>
+                    </select>
+                </div>
+                <div class="filter-actions">
+                    <button type="submit" class="btn btn-primary">Apply Filters</button>
+                    <a href="{% url 'invoice_list' %}" class="btn btn-secondary">Reset Filters</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Table Section -->
+    <div class="table-container">
+        <form id="exportForm" method="post" action="{% url 'export_invoices' %}">
+            {% csrf_token %}
+            <input type="hidden" name="selected_invoice_ids" id="selected_invoice_ids">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th><input type="checkbox" id="selectAll"></th>
+                        <th>Requested Date</th>
+                        <th>Purchase Date</th>
+                        <th>Product</th>
+                        <th>Vendor</th>
+                        <th>Quantity</th>
+                        <th>Payment Method</th>
+                        <th>Payment Type</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Reference/Transaction ID</th>
+                        <th>Invoice Number</th>
+                        <th>Next Payment Date</th>
+                        <th>Department</th>
+                        <th>Invoice File</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if page_obj %}
+                        {% for invoice in page_obj %}
+                        <tr>
+                            <td><input type="checkbox" class="select-item" name="selected_invoices" value="{{ invoice.id }}"></td>
+                            <td>{{ invoice.requested_date }}</td>
+                            <td>{{ invoice.purchase_date }}</td>
+                            <td>{{ invoice.product }}</td>
+                            <td>{{ invoice.vendor }}</td>
+                            <td>{{ invoice.quantity }}</td>
+                            <td>{{ invoice.payment_method }}</td>
+                            <td>{{ invoice.payment_type }}</td>
+                            <td>{{ invoice.amount }}</td>
+                            <td>{{ invoice.status }}</td>
+                            <td>{{ invoice.reference_transaction_id }}</td>
+                            <td>{{ invoice.invoice_number }}</td>
+                            <td>{{ invoice.next_payment_date }}</td>
+                            <td>{{ invoice.department }}</td>
+                            <td>
+                                {% if invoice.invoice_file %}
+                                <a href="{{ invoice.invoice_file.url }}" target="_blank">View Invoice</a>
+                                {% else %}
+                                No file uploaded
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{% url 'edit_invoice' invoice.pk %}" class="btn btn-sm btn-primary">Edit</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                    <tr>
+                        <td colspan="16" class="text-center">No invoices available.</td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </form>
+    </div>
+
+    <!-- Pagination Controls -->
+    <nav aria-label="Page navigation">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page=1" aria-label="First">&laquo;&laquo;</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}" aria-label="Previous">&laquo;</a>
+            </li>
+            {% endif %}
+
+            {% for num in page_obj.paginator.page_range %}
+            {% if page_obj.number == num %}
+            <li class="page-item active"><a class="page-link">{{ num }}</a></li>
+            {% elif num > page_obj.number|add:-5 and num < page_obj.number|add:5 %}
+            <li class="page-item"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+            {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}" aria-label="Next">&raquo;</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}" aria-label="Last">&raquo;&raquo;</a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const selectAllCheckbox = document.getElementById('selectAll');
+        const invoiceCheckboxes = document.querySelectorAll('.select-item');
+
+        function updateSelectedInvoices() {
+            const selectedIds = Array.from(invoiceCheckboxes)
+                .filter(checkbox => checkbox.checked)
+                .map(item => item.value);
+            document.getElementById('selected_invoice_ids').value = selectedIds.join(',');
+        }
+
+        selectAllCheckbox.addEventListener('click', function () {
+            const isChecked = this.checked;
+            invoiceCheckboxes.forEach(item => (item.checked = isChecked));
+            updateSelectedInvoices();
+        });
+
+        invoiceCheckboxes.forEach(item => {
+            item.addEventListener('change', updateSelectedInvoices);
+        });
+    });
+</script>
+
+{% endblock %}
+

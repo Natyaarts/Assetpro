@@ -1,0 +1,168 @@
+{% extends 'management/base.html' %}
+
+{% block title %}Add Hardware{% endblock %}
+
+{% block content %}
+
+<style>
+    /* Overall Page Styling */
+    .hardware-page {
+        max-width: 1100px;
+        margin: 50px auto;
+        padding: 40px 30px;
+        background: #ffffff;
+        border-radius: 12px;
+    
+    }
+
+    .hardware-header {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+
+    .hardware-header h2 {
+        font-size: 36px;
+        font-weight: 700;
+        color: #2c3e50;
+        margin-bottom: 10px;
+    }
+
+    .hardware-header p {
+        font-size: 16px;
+        color: #7f8c8d;
+    }
+
+    /* Card Container */
+    .hardware-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+    }
+
+    .hardware-card {
+        background: #f9fafc;
+        border: 1px solid #eaecee;
+        border-radius: 8px;
+        padding: 20px;
+        text-align: center;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        transition: box-shadow 0.3s ease, transform 0.3s ease;
+    }
+
+    .hardware-card:hover {
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+        transform: translateY(-5px);
+    }
+
+    .hardware-card i {
+        font-size: 36px;
+        color: #0c1c75;
+        margin-bottom: 10px;
+    }
+
+    .hardware-card h4 {
+        font-size: 18px;
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 10px;
+    }
+
+    .hardware-card p {
+        font-size: 14px;
+        color: #7f8c8d;
+        margin-bottom: 15px;
+    }
+
+    .hardware-card a {
+        display: inline-block;
+        background: #06036d;
+        color: #ffffff;
+        font-size: 14px;
+        font-weight: 500;
+        text-decoration: none;
+        padding: 8px 16px;
+        border-radius: 6px;
+        transition: background 0.3s ease;
+    }
+
+    .hardware-card a:hover {
+        background: #ff0505;
+    }
+
+    /* Mobile Adjustments */
+    @media (max-width: 768px) {
+        .hardware-header h2 {
+            font-size: 28px;
+        }
+
+        .hardware-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .hardware-card {
+            padding: 15px;
+        }
+    }
+</style>
+
+<div class="hardware-page">
+    <div class="hardware-header">
+        <h2>Add New Hardware</h2>
+        <p>Select the type of hardware you want to add from the list below.</p>
+    </div>
+    <div class="hardware-grid">
+        <div class="hardware-card">
+            <i class="fas fa-laptop"></i>
+            <h4>Laptop</h4>
+            <p>Add a new laptop to your inventory.</p>
+            <a href="{% url 'add_laptop' %}">Add Laptop</a>
+        </div>
+
+	 <div class="hardware-card">
+            <i class="fas fa-laptop"></i>
+            <h4>Macbook</h4>
+            <p>Add a new Macbook to your inventory.</p>
+            <a href="{% url 'add_macbook' %}">Add Macbook</a>
+        </div>
+
+        <div class="hardware-card">
+            <i class="fas fa-desktop"></i>
+            <h4>Desktop</h4>
+            <p>Add a new desktop to your inventory.</p>
+            <a href="{% url 'add_desktop' %}">Add Desktop</a>
+        </div>
+        <div class="hardware-card">
+            <i class="fas fa-print"></i>
+            <h4>Printer</h4>
+            <p>Add a new printer to your inventory.</p>
+            <a href="{% url 'add_printer' %}">Add Printer</a>
+        </div>
+        <div class="hardware-card">
+            <i class="fas fa-tablet-alt"></i>
+            <h4>iPad</h4>
+            <p>Add a new iPad to your inventory.</p>
+            <a href="{% url 'add_ipad' %}">Add iPad</a>
+        </div>
+        <div class="hardware-card">
+            <i class="fas fa-mobile-alt"></i>
+            <h4>iPhone</h4>
+            <p>Add a new iPhone to your inventory.</p>
+            <a href="{% url 'add_iphone' %}">Add iPhone</a>
+        </div>
+        <div class="hardware-card">
+            <i class="fas fa-mobile"></i>
+            <h4>Smartphone</h4>
+            <p>Add a new smartphone to your inventory.</p>
+            <a href="{% url 'add_smartphone' %}">Add Smartphone</a>
+        </div>
+        <div class="hardware-card">
+            <i class="fas fa-phone"></i>
+            <h4>Keypad Phone</h4>
+            <p>Add a new keypad phone to your inventory.</p>
+            <a href="{% url 'add_keypadphone' %}">Add Keypad Phone</a>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
